@@ -69,8 +69,10 @@ sensorze miesięcznym. Nie wpływają na to, która godzina jest tańsza.
 
 ## Instalacja
 
-1. HACS → ⋮ → *Custom repositories* → `https://github.com/elmystico/ha-pl-energy-tariff`,
-   kategoria **Integration**. Zainstaluj, zrestartuj HA.
+1. Home Assistant 2026.11 i nowszy: Ustawienia → Marketplace → wyszukaj
+   „Taryfy energii PL” → Pobierz, zrestartuj HA. Starsze wersje: HACS → wyszukaj
+   „Taryfy energii PL” → Pobierz (integracja jest w domyślnym katalogu, bez
+   *Custom repositories*), zrestartuj HA.
 2. Ustawienia → Urządzenia i usługi → Dodaj integrację → **Taryfy energii PL**.
 3. Podaj nazwę (opcjonalnie), operatora i rodzaj ceny energii, potem grupę. Sprawdź
    podpowiedziane stawki i godziny stref.
