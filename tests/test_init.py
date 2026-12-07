@@ -184,7 +184,10 @@ async def test_options_change_margin(hass: HomeAssistant, g13_dynamic):
     r = await hass.config_entries.options.async_configure(r["flow_id"], {
         "window_hours": 16, "cheap_fraction": 0.25, "extreme_fraction": 0.1667, "reference_days": 7,
         "charge_very_cheap": 100, "charge_cheap": 81, "charge_average": 66, "charge_expensive": 20})
+    assert r["step_id"] == "cost"
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {})
     assert r["type"] == "create_entry"
+    assert "cost_meters" not in entry.options
     await _done(hass)
     st = hass.states.get("sensor.taryfa_g13_dynamiczna_energy_price")
     assert float(st.state) == pytest.approx((0.53609 + 0.1 + 0.005) * 1.23, abs=1e-5)
@@ -337,3 +340,30 @@ async def test_fixed_cost_today_dst_day(hass: HomeAssistant, g13_dynamic, freeze
     daily = float(hass.states.get("sensor.taryfa_g13_dynamiczna_fixed_daily_cost").state)
     st = hass.states.get("sensor.taryfa_g13_dynamiczna_fixed_cost_today")
     assert float(st.state) == pytest.approx(daily * 13 / 25, abs=1e-3)
+
+
+async def test_options_cost_meters_store_start_date(hass: HomeAssistant, g13_dynamic):
+    entry = g13_dynamic
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {
+        "price_entity": SRC, "source_includes_vat": False, "margin": 0.0892, "excise": 0.0})
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {
+        "dist_morning_peak": 0.2203, "dist_afternoon_peak": 0.3898, "dist_other": 0.0392,
+        "quality_fee": 0.0331, "oze_fee": 0.0073, "cogeneration_fee": 0.0030, "vat": 0.23,
+        "phases": "3", "billing_months": "1", "capacity_bracket": "1200_2800"})
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {
+        "hours_morning_peak": "7-13", "hours_morning_peak_summer": "7-13",
+        "hours_afternoon_peak": "16-21", "hours_afternoon_peak_summer": "19-22"})
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {
+        "window_hours": 16, "cheap_fraction": 0.25, "extreme_fraction": 0.1667, "reference_days": 7,
+        "charge_very_cheap": 100, "charge_cheap": 81, "charge_average": 66, "charge_expensive": 20})
+    assert r["step_id"] == "cost"
+    bad = await hass.config_entries.options.async_configure(r["flow_id"], {
+        "cost_meters": ["a:zone_1"], "cost_fixed_meter": "a:zone_2"})
+    assert bad["errors"] == {"cost_fixed_meter": "fixed_meter_not_selected"}
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {
+        "cost_meters": ["a:zone_1", "a:zone_2"], "cost_fixed_meter": "a:zone_1"})
+    assert r["type"] == "create_entry"
+    assert entry.options["cost_meters"] == ["a:zone_1", "a:zone_2"]
+    assert entry.options["cost_since"] == "2026-10-01"   # frozen clock: 13.10.2026
+    await _done(hass)

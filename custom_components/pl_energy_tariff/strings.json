@@ -101,7 +101,8 @@
       "unsupported_unit": "Unsupported unit (zł/MWh, zł/kWh, gr/kWh, PLN/MWh, PLN/kWh).",
       "no_price_list": "Entity has no price list in its attributes.",
       "invalid_hours": "Invalid hours – use e.g. `13-15, 22-6`.",
-      "empty_hours": "Enter at least one hour range."
+      "empty_hours": "Enter at least one hour range.",
+      "fixed_meter_not_selected": "This meter must also be selected in the meter list."
     }
   },
   "options": {
@@ -189,6 +190,15 @@
           "charge_average": "Charge target at the reference price (%)",
           "charge_expensive": "Charge target just below the expensive threshold (%) (above: 0)"
         }
+      },
+      "cost": {
+        "title": "Cost in the Energy dashboard",
+        "description": "Each selected meter gets a cost statistic “(entry name) – koszt: (meter name)”: energy of each hour × total price of the same hour. Works with meters that report late (e.g. TAURON eLicznik). In the Energy dashboard pick it for that meter as “Use an entity tracking the total costs”. The dashboard takes one cost per meter, so fixed charges are added to one chosen meter.",
+        "data": {
+          "cost_meters": "Energy meters (statistics)",
+          "cost_fixed_meter": "Add fixed charges to meter (optional)",
+          "cost_since": "Compute cost from (empty = 1st of the current month)"
+        }
       }
     },
     "error": {
@@ -196,7 +206,8 @@
       "unsupported_unit": "Unsupported unit (zł/MWh, zł/kWh, gr/kWh, PLN/MWh, PLN/kWh).",
       "no_price_list": "Entity has no price list in its attributes.",
       "invalid_hours": "Invalid hours – use e.g. `13-15, 22-6`.",
-      "empty_hours": "Enter at least one hour range."
+      "empty_hours": "Enter at least one hour range.",
+      "fixed_meter_not_selected": "This meter must also be selected in the meter list."
     }
   },
   "selector": {
@@ -300,11 +311,8 @@
           "peak": "peak"
         }
       },
-      "fixed_cost_today": {
-        "name": "Fixed charges today (accrued)"
-      },
-      "fixed_daily_cost": {
-        "name": "Fixed charges per day"
+      "fixed_monthly_cost": {
+        "name": "Fixed monthly charges"
       },
       "reference_price": {
         "name": "Reference price"

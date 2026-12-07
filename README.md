@@ -85,10 +85,34 @@ i „Garaż” (PGE G12 stała). Wpisy liczą się niezależnie, łącznie z cen
 i wskaźnikami.
 
 - **Panel Energia:** przy każdym liczniku wybierz *Użyj encji z aktualną ceną* i wskaż
-  `sensor.<prefiks>_total_price` jego wpisu.
+  `sensor.<prefiks>_total_price` jego wpisu. Działa to tylko dla licznika, który jest encją;
+  dla statystyki bez encji (np. z TAURON eLicznik) zobacz niżej.
 - **Akcja `find_window`:** przy kilku wpisach podaj `config_entry_id`.
 
 Kilka wpisów przydaje się też do porównania taryf na tym samym zużyciu.
+
+### Koszt w panelu Energia dla licznika z opóźnieniem
+
+Licznik operatora (np. `tauron_importer:…_consumption_zone_1` z TAURON eLicznik) to statystyka
+bez encji, z danymi godzinowymi dosyłanymi z dobowym opóźnieniem. Panel Energia nie umie
+przemnożyć takiej statystyki przez encję ceny, więc koszt energii w panelu jest zerowy.
+
+W opcjach wpisu, w ostatnim kroku *Koszt w panelu Energia*, wskaż statystyki liczników
+(np. trzy strefy G13). Dla każdej powstaje statystyka kosztu
+`pl_energy_tariff:<wpis>_<licznik>_cost` o nazwie „<nazwa wpisu> – koszt: <nazwa licznika>”:
+
+- koszt godziny = energia z tej godziny × cena całkowita z tej samej godziny (z historii
+  `sensor.<prefiks>_total_price`, dla dzisiejszych godzin z bieżących slotów cenowych);
+- liczone co godzinę (o :20) dla godzin, które już dotarły; ostatnie 48 h są przeliczane
+  ponownie, więc późne poprawki operatora też trafiają do kosztu;
+- przy starcie HA koszt jest liczony od nowa od dnia z opcji (domyślnie 1. dzień miesiąca,
+  w którym opcję zapisano; data zostaje zapisana w opcjach);
+- opłaty stałe (dobowa kwota rozłożona równo na godziny doby, z dobami 23/25 h) można doliczyć
+  do jednego wybranego licznika, bo panel przyjmuje jeden koszt na licznik.
+
+W panelu Energia przy każdym liczniku wybierz *Użyj encji śledzącej całkowite koszty* i wskaż
+jego statystykę kosztu. Jeśli wcześniej był tam `sensor.<prefiks>_fixed_cost_today`, a opłaty
+stałe są teraz doliczane do kosztu licznika, usuń go, inaczej zostaną policzone dwa razy.
 
 ## Encje
 

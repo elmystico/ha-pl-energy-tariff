@@ -174,6 +174,7 @@ class TariffCoordinator(DataUpdateCoordinator[TariffData]):
         # past total prices: recorder history (loaded once) + slots seen while running
         self._history: dict[datetime, float] = {}
         self._past: dict[datetime, float] = {}
+        self.energy_cost: Any = None  # EnergyCostImporter, set in async_setup_entry
 
     async def async_load_history(self) -> None:
         """Seed the reference price with the recorded history of our total-price sensor."""

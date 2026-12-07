@@ -101,7 +101,8 @@
       "unsupported_unit": "Nieobsługiwana jednostka ceny (obsługiwane: zł/MWh, zł/kWh, gr/kWh, PLN/MWh, PLN/kWh).",
       "no_price_list": "Encja nie ma listy cen w atrybutach (prices_today / prices).",
       "invalid_hours": "Niepoprawny zapis godzin – użyj np. `13-15, 22-6`.",
-      "empty_hours": "Podaj co najmniej jeden zakres godzin."
+      "empty_hours": "Podaj co najmniej jeden zakres godzin.",
+      "fixed_meter_not_selected": "Ten licznik musi być też wybrany na liście liczników."
     }
   },
   "options": {
@@ -189,6 +190,15 @@
           "charge_average": "Ładowanie przy cenie odniesienia (%)",
           "charge_expensive": "Ładowanie tuż poniżej progu drogiego (%) (powyżej: 0)"
         }
+      },
+      "cost": {
+        "title": "Koszt w panelu Energia",
+        "description": "Dla każdego wybranego licznika powstaje statystyka kosztu „(nazwa wpisu) – koszt: (nazwa licznika)”: energia z każdej godziny × cena całkowita z tej samej godziny. Działa także z licznikami, które dosyłają dane z opóźnieniem (np. TAURON eLicznik). W panelu Energia wskaż ją przy liczniku jako „Użyj encji śledzącej całkowite koszty”. Panel przyjmuje jeden koszt na licznik, dlatego opłaty stałe doliczane są do jednego wybranego licznika.",
+        "data": {
+          "cost_meters": "Liczniki energii (statystyki)",
+          "cost_fixed_meter": "Doliczaj opłaty stałe do licznika (opcjonalnie)",
+          "cost_since": "Licz koszt od dnia (pusto = od 1. dnia bieżącego miesiąca)"
+        }
       }
     },
     "error": {
@@ -196,7 +206,8 @@
       "unsupported_unit": "Nieobsługiwana jednostka ceny (obsługiwane: zł/MWh, zł/kWh, gr/kWh, PLN/MWh, PLN/kWh).",
       "no_price_list": "Encja nie ma listy cen w atrybutach (prices_today / prices).",
       "invalid_hours": "Niepoprawny zapis godzin – użyj np. `13-15, 22-6`.",
-      "empty_hours": "Podaj co najmniej jeden zakres godzin."
+      "empty_hours": "Podaj co najmniej jeden zakres godzin.",
+      "fixed_meter_not_selected": "Ten licznik musi być też wybrany na liście liczników."
     }
   },
   "selector": {
@@ -300,11 +311,8 @@
           "peak": "szczytowa"
         }
       },
-      "fixed_cost_today": {
-        "name": "Opłaty stałe dziś (narastająco)"
-      },
-      "fixed_daily_cost": {
-        "name": "Opłaty stałe (doba)"
+      "fixed_monthly_cost": {
+        "name": "Opłaty stałe miesięcznie"
       },
       "reference_price": {
         "name": "Cena odniesienia"

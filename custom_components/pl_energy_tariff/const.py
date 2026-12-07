@@ -34,6 +34,9 @@ CONF_CHARGE_VERY_CHEAP: Final = "charge_very_cheap"
 CONF_CHARGE_CHEAP: Final = "charge_cheap"
 CONF_CHARGE_AVERAGE: Final = "charge_average"
 CONF_CHARGE_EXPENSIVE: Final = "charge_expensive"
+CONF_COST_METERS: Final = "cost_meters"
+CONF_COST_FIXED_METER: Final = "cost_fixed_meter"
+CONF_COST_SINCE: Final = "cost_since"
 
 INDICATOR_DEFAULTS: Final = {
     CONF_WINDOW_HOURS: 16.0,

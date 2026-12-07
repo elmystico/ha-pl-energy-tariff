@@ -21,11 +21,13 @@ from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_change,
 )
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SERVICE_FIND_WINDOW
 from .coordinator import TariffCoordinator
+from .energy_cost import EnergyCostImporter
 from .pricing import TZ, iso_local
 from .windows import MODE_CHEAPEST, MODE_EXPENSIVE, PricePoint, find_window
 
@@ -62,7 +64,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: TariffConfigEntry) -> bo
     )
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _setup_energy_cost(hass, entry, coordinator)
     return True
+
+
+def _setup_energy_cost(hass: HomeAssistant, entry: TariffConfigEntry, coordinator: TariffCoordinator) -> None:
+    """Hourly cost statistics for the Energy dashboard (only when meters are configured)."""
+    importer = EnergyCostImporter(hass, entry, coordinator)
+    coordinator.energy_cost = importer
+    if not importer.enabled or "recorder" not in hass.config.components:
+        return
+
+    async def _full(_hass: HomeAssistant | None = None) -> None:
+        await importer.async_update(full=True)
+
+    async def _hourly(*_args) -> None:
+        await importer.async_update()
+
+    # After start-up the recorder is ready and the meter integrations have loaded.
+    entry.async_on_unload(async_at_started(hass, _full))
+    # Meter data arrives late and at any time; check every hour.
+    entry.async_on_unload(async_track_time_change(hass, _hourly, minute=20, second=0))
 
 
 async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:

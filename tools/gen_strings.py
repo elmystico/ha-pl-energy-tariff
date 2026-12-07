@@ -77,7 +77,15 @@ def build(lang):
         "no_price_list": L("Encja nie ma listy cen w atrybutach (prices_today / prices).", "Entity has no price list in its attributes."),
         "invalid_hours": L("Niepoprawny zapis godzin – użyj np. `13-15, 22-6`.", "Invalid hours – use e.g. `13-15, 22-6`."),
         "empty_hours": L("Podaj co najmniej jeden zakres godzin.", "Enter at least one hour range."),
+        "fixed_meter_not_selected": L("Ten licznik musi być też wybrany na liście liczników.", "This meter must also be selected in the meter list."),
     }
+    cost = {
+        "cost_meters": L("Liczniki energii (statystyki)", "Energy meters (statistics)"),
+        "cost_fixed_meter": L("Doliczaj opłaty stałe do licznika (opcjonalnie)", "Add fixed charges to meter (optional)"),
+        "cost_since": L("Licz koszt od dnia (pusto = od 1. dnia bieżącego miesiąca)", "Compute cost from (empty = 1st of the current month)"),
+    }
+    cost_desc = L("Dla każdego wybranego licznika powstaje statystyka kosztu „(nazwa wpisu) – koszt: (nazwa licznika)”: energia z każdej godziny × cena całkowita z tej samej godziny. Działa także z licznikami, które dosyłają dane z opóźnieniem (np. TAURON eLicznik). W panelu Energia wskaż ją przy liczniku jako „Użyj encji śledzącej całkowite koszty”. Panel przyjmuje jeden koszt na licznik, dlatego opłaty stałe doliczane są do jednego wybranego licznika.",
+                  "Each selected meter gets a cost statistic “(entry name) – koszt: (meter name)”: energy of each hour × total price of the same hour. Works with meters that report late (e.g. TAURON eLicznik). In the Energy dashboard pick it for that meter as “Use an entity tracking the total costs”. The dashboard takes one cost per meter, so fixed charges are added to one chosen meter.")
     zone_states = {k: (T.ZONE_NAMES_PL[k] if pl else ZONE_EN[k]) for k in energy_keys}
     ind = {
         "window_hours": L("Okno rankingu cen [h do przodu]", "Ranking window [h ahead]"),
@@ -117,6 +125,7 @@ def build(lang):
                 "distribution": {"title": L("Dystrybucja i opłaty", "Distribution and fees"), "description": dist_desc, "data": {**names, **dist, **common_dist}},
                 "zones": {"title": L("Godziny stref", "Zone hours"), "description": zones_desc, "data": hours},
                 "indicators": {"title": L("Wskaźniki ceny", "Price indicators"), "description": ind_desc, "data": ind},
+                "cost": {"title": L("Koszt w panelu Energia", "Cost in the Energy dashboard"), "description": cost_desc, "data": cost},
             },
             "error": errors,
         },

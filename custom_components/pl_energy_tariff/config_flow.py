@@ -14,12 +14,16 @@ from homeassistant.config_entries import (
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
+from homeassistant.util import dt as dt_util
 
 from . import tariffs as T
 from .const import (
     CONF_BILLING,
     CONF_CAPACITY,
     CONF_COGEN,
+    CONF_COST_FIXED_METER,
+    CONF_COST_METERS,
+    CONF_COST_SINCE,
     CONF_ENERGY_MODE,
     CONF_EXCISE,
     CONF_GROUP,
@@ -188,6 +192,26 @@ def indicator_schema(cur: dict[str, Any]) -> vol.Schema:
     return vol.Schema({
         vol.Required(k, default=cur.get(k, d)): _num(*INDICATOR_RANGES[k]) for k, d in INDICATOR_DEFAULTS.items()
     })
+
+
+def cost_schema(cur: dict[str, Any]) -> vol.Schema:
+    fixed = cur.get(CONF_COST_FIXED_METER)
+    since = cur.get(CONF_COST_SINCE)
+    return vol.Schema({
+        vol.Optional(CONF_COST_METERS, default=list(cur.get(CONF_COST_METERS) or [])):
+            selector.StatisticSelector(selector.StatisticSelectorConfig(multiple=True)),
+        vol.Optional(CONF_COST_FIXED_METER, description={"suggested_value": fixed} if fixed else None):
+            selector.StatisticSelector(selector.StatisticSelectorConfig()),
+        vol.Optional(CONF_COST_SINCE, description={"suggested_value": since} if since else None):
+            selector.DateSelector(),
+    })
+
+
+def validate_cost(user_input: dict[str, Any]) -> dict[str, str]:
+    fixed = user_input.get(CONF_COST_FIXED_METER)
+    if fixed and fixed not in (user_input.get(CONF_COST_METERS) or []):
+        return {CONF_COST_FIXED_METER: "fixed_meter_not_selected"}
+    return {}
 
 
 def validate_price_entity(hass: HomeAssistant, entity_id: str, includes_vat: bool) -> str | None:
@@ -361,5 +385,22 @@ class TariffOptionsFlow(OptionsFlow):
 
     async def async_step_indicators(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data={**self.config_entry.options, **self._new, **user_input})
+            self._new.update(user_input)
+            return await self.async_step_cost()
         return self.async_show_form(step_id="indicators", data_schema=indicator_schema(dict(self.config_entry.options)))
+
+    async def async_step_cost(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            errors = validate_cost(user_input)
+            if not errors:
+                data = {**self.config_entry.options, **self._new}
+                for k in (CONF_COST_METERS, CONF_COST_FIXED_METER, CONF_COST_SINCE):
+                    data.pop(k, None)   # cleared fields are absent from user_input
+                data.update({k: v for k, v in user_input.items() if v not in (None, "", [])})
+                if data.get(CONF_COST_METERS) and not data.get(CONF_COST_SINCE):
+                    # Stored, not recomputed at each start: a new month must not restart the sums.
+                    data[CONF_COST_SINCE] = dt_util.now().date().replace(day=1).isoformat()
+                return self.async_create_entry(data=data)
+        cur = user_input or dict(self.config_entry.options)
+        return self.async_show_form(step_id="cost", data_schema=cost_schema(cur), errors=errors)
