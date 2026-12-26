@@ -221,6 +221,9 @@ class TariffCoordinator(DataUpdateCoordinator[TariffData]):
     def _indicators(self, series: list[PricedSlot], now: datetime) -> Indicators:
         c = self.ind_cfg
         samples = self._samples(series, now)
+        if not series:
+            # price source not loaded yet (HA start): history alone would give a false reference
+            return Indicators(history_samples=len(samples), history_from=samples[0][0] if samples else None)
         slots = [Slot(s.start, s.end, s.total) for s in series]
         ref = reference_price(samples, slots, now, week_h=c.reference_days * 24)
         win = window_stats(slots, now, c.window_hours, c.cheap_fraction, c.extreme_fraction)
