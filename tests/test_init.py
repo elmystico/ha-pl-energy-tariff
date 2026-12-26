@@ -243,9 +243,9 @@ async def test_two_meters_different_operators(hass: HomeAssistant, freezer):
     assert st.state == "night"                          # PGE G12 winter: night 13–15
     assert st.attributes["operator"] == "pge"
     assert hass.states.get("sensor.dom_total_price") is not None
-    dev = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, garage.entry_id), garage.entry_id)
+    dev = dr.async_entries_for_config_entry(dr.async_get(hass), garage.entry_id)[0]
     assert dev.manufacturer == "PGE Dystrybucja"
-    dev = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, home.entry_id), home.entry_id)
+    dev = dr.async_entries_for_config_entry(dr.async_get(hass), home.entry_id)[0]
     assert dev.manufacturer == "TAURON Dystrybucja / TAURON Sprzedaż"
     g = float(hass.states.get("sensor.garaz_distribution_price").state)
     assert g == pytest.approx((0.0765 + 0.0331 + 0.0073 + 0.0030) * 1.23, abs=1e-5)
@@ -268,7 +268,7 @@ async def test_custom_names_and_hours(hass: HomeAssistant, freezer):
     assert e.title == "Taryfa Enea G12 stała"
     assert e.options["hours_night"] == "15-17, 22-6"
     assert hass.states.get("sensor.taryfa_enea_g12_stala_zone").state == "night"
-    dev = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, e.entry_id), e.entry_id)
+    dev = dr.async_entries_for_config_entry(dr.async_get(hass), e.entry_id)[0]
     assert dev.manufacturer == "Enea Operator Poznań / Mój sprzedawca"
 
 
